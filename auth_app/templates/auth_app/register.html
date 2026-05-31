@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Registration | Corporate Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-deep:     #0a0c10;
+            --bg-card:     #111318;
+            --bg-input:    #1a1d24;
+            --border:      #2a2d36;
+            --border-focus:#4a7cf8;
+            --text-primary:#e8eaf0;
+            --text-muted:  #6b7280;
+            --text-label:  #9ca3af;
+            --accent:      #4a7cf8;
+            --accent-hover:#3a6ce8;
+            --error:       #ef4444;
+            --error-bg:    rgba(239,68,68,0.08);
+            --success:     #22c55e;
+            --success-bg:  rgba(34,197,94,0.08);
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+            background-image:
+                linear-gradient(rgba(74,124,248,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(74,124,248,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem 2.75rem;
+            width: 100%;
+            max-width: 460px;
+            box-shadow:
+                0 0 0 1px rgba(74,124,248,0.05),
+                0 20px 60px rgba(0,0,0,0.6);
+            animation: slideUp 0.4s ease both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+        }
+
+        .logo-text {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.75rem;
+        }
+
+        .alert {
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            font-size: 0.85rem;
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+
+        .alert-error {
+            background: var(--error-bg);
+            border: 1px solid rgba(239,68,68,0.2);
+            color: #f87171;
+        }
+
+        /* Two-column layout for some fields on wider screens */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 420px) {
+            .form-row { grid-template-columns: 1fr; }
+            .card { padding: 2rem 1.5rem; }
+        }
+
+        .form-group {
+            margin-bottom: 1.1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-label);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.45rem;
+        }
+
+        label .optional-tag {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+            margin-left: 0.3rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--text-primary);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 0.9rem;
+            padding: 0.7rem 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input::placeholder { color: var(--text-muted); }
+
+        .form-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(74,124,248,0.12);
+        }
+
+        .field-error {
+            font-size: 0.78rem;
+            color: var(--error);
+            margin-top: 0.35rem;
+        }
+
+        /* Password strength hint */
+        .field-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        /* Section divider label */
+        .section-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 0.9rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 0.78rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background 0.2s, transform 0.1s;
+            letter-spacing: 0.01em;
+        }
+
+        .btn-primary:hover  { background: var(--accent-hover); }
+        .btn-primary:active { transform: scale(0.99); }
+
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1.5rem 0 1.25rem;
+        }
+
+        .card-footer {
+            text-align: center;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+        }
+
+        .card-footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .card-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <div class="logo-row">
+        <div class="logo-icon">🏢</div>
+        <span class="logo-text">Corporate Portal</span>
+    </div>
+
+    <h1 class="card-title">Create account</h1>
+    <p class="card-subtitle">Register as a new employee</p>
+
+    {% if error_message %}
+    <div class="alert alert-error">{{ error_message }}</div>
+    {% endif %}
+
+    <form action="" method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- ── Section: Employee Info ─────────────────────────────── -->
+        <div class="section-label">Employee Information</div>
+
+        <div class="form-row">
+            <!-- Employee Number -->
+            <div class="form-group">
+                <label for="{{ form.employee_number.id_for_label }}">
+                    {{ form.employee_number.label }}
+                </label>
+                {{ form.employee_number }}
+                {% if form.employee_number.errors %}
+                    {% for error in form.employee_number.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="{{ form.full_name.id_for_label }}">
+                    {{ form.full_name.label }}
+                </label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}
+                    {% for error in form.full_name.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">
+                {{ form.email.label }}
+                <span class="optional-tag">(optional)</span>
+            </label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                {% for error in form.email.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- ── Section: Password ──────────────────────────────────── -->
+        <div class="section-label">Security</div>
+
+        <!-- Password -->
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">
+                {{ form.password.label }}
+            </label>
+            {{ form.password }}
+            <div class="field-hint">Minimum 6 characters. Stored using PBKDF2-SHA256 hashing.</div>
+            {% if form.password.errors %}
+                {% for error in form.password.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+            <label for="{{ form.confirm_password.id_for_label }}">
+                {{ form.confirm_password.label }}
+            </label>
+            {{ form.confirm_password }}
+            {% if form.confirm_password.errors %}
+                {% for error in form.confirm_password.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn-primary">Create Account →</button>
+
+    </form>
+
+    <hr class="divider">
+
+    <div class="card-footer">
+        Already registered? <a href="{% url 'login' %}">Sign in here</a>
+    </div>
+
+</div>
+
+</body>
+</html>
